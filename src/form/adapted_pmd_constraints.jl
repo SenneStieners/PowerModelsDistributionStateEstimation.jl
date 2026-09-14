@@ -485,8 +485,8 @@ function constraint_mc_transformer_tap_equal_phase(
 end
 
 "Enforces tap of phase 1 to be fixed to a given value (only if a tap variable exists)"
-function constraint_mc_transformer_tap_test(
-    pm::_PMD.AbstractUnbalancedPowerModel,
+function constraint_mc_transformer_tap_test(   # mag weg was ooit eens om ietste teste
+    pm::_PMD.AbstractUnbalancedPowerModel,   
     i::Int;
     nw::Int = _IM.nw_id_default
 )
@@ -734,7 +734,7 @@ function constraint_mc_bus_voltage_drop(pm::_PMD.AbstractUnbalancedPowerModel, i
     return nothing
 end
 
-function constraint_mc_bus_voltage_drop_tap(pm::_PMD.AbstractExplicitNeutralIVRModel,
+function constraint_mc_bus_voltage_drop_tap(pm::_PMD.AbstractExplicitNeutralIVRModel, # was voor als impedanties tap afhhankelijk zijn maar in paper tap est niet de bedoeling dus mag weg laten 
     nw::Int, i::Int, f_bus::Int, t_bus::Int, f_idx::Tuple{Int,Int,Int},
     f_connections::Vector{Int}, t_connections::Vector{Int},
     r0::Matrix{<:Real}, x0::Matrix{<:Real}, tap1
