@@ -1,0 +1,53 @@
+# Julia coverage/allocation output
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+
+# Julia/dependency build artifacts
+deps/deps.jl
+deps/build.log
+deps/downloads/
+deps/usr/
+deps/src/
+docs/build/
+docs/site/
+
+# Local old experiments: keep on disk, do not publish
+PE_old_code/
+
+# Generated experiment outputs
+**/meas/
+**/plot/
+**/plots/
+**/results/
+**/results_all/
+**/ProcessedResults/
+**/_tmp/
+**/_tmp_*/
+
+# Generated data/output files
+*.csv
+*.png
+*.pdf
+*.svg
+*.html
+*.txt
+
+# Large generated model files
+*.pmd
+
+# External/local datasets
+uk-mvlv-models/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+
+# Keep important project files trackable even with broad patterns above
+!Project.toml
+!Manifest.toml
+!.gitignore
+!README.md
+!TODO.md

@@ -111,3 +111,79 @@ This code is provided under a BSD license.
 
 - The intention of this package is not to provide the fastest SE algorithms, but a framework to facilitate the distribution SE design process. If faster solution times are crucial, a customized algorithm can be developed afterwards, once the optimal design is chosen.
 - Accurate load and transformer models are available on PowerModelsDistribution and can be easily included in this package for state estimation purposes, e.g., to perform a multi-level MV/LV state estimation. Extending the package to include these models in a more automatic and intuitive manner is scheduled for future releases.
+
+
+## Transformer tap estimation
+
+This branch extends PowerModelsDistributionStateEstimation.jl (PMDSE) with joint
+estimation of MV/LV transformer tap ratios and the distribution network state.
+The method is described in *Scalable Transformer Tap Estimation for Realistic
+MV/LV Distribution Networks* by S. Stieners, M. Numair, and M. Vanin.
+
+### Formulations
+
+The method uses optimization variable augmentation (OVA) to estimate transformer
+tap ratios alongside bus voltages. The experiments use a relaxed weighted least
+absolute value (rWLAV) objective and the unbalanced four-wire `IVRENPowerModel`
+from PowerModelsDistribution.jl.
+
+- **Continuous OVA** estimates tap ratios as continuous variables within their
+  bounds using Ipopt. The returned ratios can be rounded to the nearest admissible
+  tap positions in post-processing.
+- **Discrete OVA** uses integer tap indices to constrain the ratios to equally
+  spaced admissible positions. The resulting mixed-integer nonlinear problem is
+  solved with Juniper using Ipopt as its nonlinear solver.
+- **Warm-started discrete OVA** first solves the continuous problem and rounds
+  its tap estimates to admissible positions. The experiment code writes those
+  ratios to `tm_set` as initial values for the discrete solve.
+
+### Usage
+
+Prepare a PowerModelsDistribution mathematical network dictionary with
+measurements and state-estimation settings. Configure `tm_fix` to identify the
+taps to estimate, and provide their bounds in `tm_lb` and `tm_ub`. For discrete
+estimation, also provide the tap spacing in `tm_step`.
+
+```julia
+import PowerModelsDistribution as PMD
+import PowerModelsDistributionStateEstimation as PMDSE
+using Ipopt, Juniper
+using JuMP: optimizer_with_attributes
+
+# `data` is the prepared mathematical network dictionary.
+nlp_optimizer = optimizer_with_attributes(Ipopt.Optimizer)
+minlp_optimizer = optimizer_with_attributes(
+    Juniper.Optimizer,
+    "nl_solver" => nlp_optimizer,
+)
+
+continuous = PMDSE.solve_mc_se_oltc(
+    deepcopy(data), PMD.IVRENPowerModel, nlp_optimizer,
+)
+
+discrete = PMDSE.solve_mc_se_oltc_minlp(
+    deepcopy(data), PMD.IVRENPowerModel, minlp_optimizer,
+)
+```
+
+Check `result["termination_status"]` and `result["primal_status"]` before using
+the solution. For a result with a feasible solution, read the estimated tap
+ratios from `result["solution"]["transformer"][transformer_id]["tap"]` and the
+bus voltage solution from `result["solution"]["bus"][bus_id]`. The identifiers
+are the keys of the mathematical network dictionary.
+
+### Model assumptions
+
+The case studies use one tap setting per three-phase transformer, shared across
+phases. They model off-load taps with a fixed physical setting over the study
+period and assume that transformer series impedance is independent of tap
+position. The admissible ratios used in the case studies are `0.95`, `0.975`,
+`1.00`, `1.025`, and `1.05`.
+
+### Experiments and citation
+
+See [the experiment README](implementation/README.md) for network data, case
+studies, brute-force and greedy baselines, and reproduction instructions.
+
+If you use this implementation, cite S. Stieners, M. Numair, and M. Vanin,
+*Scalable Transformer Tap Estimation for Realistic MV/LV Distribution Networks*.

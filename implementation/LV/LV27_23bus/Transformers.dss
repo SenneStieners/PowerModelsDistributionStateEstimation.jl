@@ -1,0 +1,13 @@
+! new transformer.Tx1777 leadlag=euro xhl=0.0391918358845 wdg=1 bus=B449 conn=delta kv=11.0000000000 tap=1.00000000000 %r=0.400000000000 kva=500.000000000 wdg=2 bus=B1595 conn=wye kv=0.433000000000 tap=1.00000000000 %r=0.400000000000 kva=500.000000000
+
+New Transformer.Tx1777 windings=2 phases=3 Buses=[B449.1.2.3 B1595.2.1.3.4] ! 2.1.3.4  NB
+~ Conns=[Delta Wye]
+~ kVs=[11.0000000000 0.433000000000]
+~ kVAs=[500.000000000 500.000000000]
+~ %Rs=[0.400000000000 0.400000000000]
+~ xhl=0.0391918358845
+! ~ %noloadloss=5
+! ~ %imag=11
+~ leadlag=euro
+~ taps=[1.00000000000 1.00000000000]
+
